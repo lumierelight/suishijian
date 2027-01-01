@@ -1,0 +1,36 @@
+{
+  "name": "suishijian-cloud",
+  "version": "2.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "start": "node server.mjs",
+    "start:static": "node server.mjs",
+    "e2e:web": "node scripts/web-e2e.cjs",
+    "e2e:mobile": "node scripts/web-mobile-ui.cjs",
+    "e2e:pwa": "node scripts/pwa-e2e.cjs"
+  },
+  "dependencies": {
+    "@tencent-ai/workbuddy-analytics": "^0.1.4",
+    "@tencent-ai/workbuddy-cloud-sdk": "dev",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "lucide-react": "^1.98.0",
+    "lunar-javascript": "^1.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  }
+}

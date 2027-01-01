@@ -92,27 +92,27 @@ const CHINESE_PHASES: Record<string, PhaseInfo> = {
   wood: {
     key: 'wood', mark: '木', name: '木', season: 'spring', seasonName: '春 · 生',
     motto: '生', companion: '仁', tone: '青',
-    note: '春气在木。草木抽芽，条达而上；《易》以生为天地之大德。今日不妨问一句：要让什么慢慢生长？'
+    note: '春气在木。草木抽芽，条达而上；《易》以生为天地之大德。木配仁，是把别人的生长也放在心上。今日不妨问一句：要让什么慢慢生长，又愿为谁留出一寸土？'
   },
   fire: {
     key: 'fire', mark: '火', name: '火', season: 'summer', seasonName: '夏 · 长',
     motto: '长', companion: '礼', tone: '赤',
-    note: '夏气在火。光热外放，万物繁茂；火贵有节，不让盛长变成焦灼。尽情去做，也记得留一点清凉。'
+    note: '夏气在火。光热外放，万物繁茂；礼让盛长有节，不至焦灼。火配礼，是让热忱有分寸地照亮彼此。今日尽情去做，也记得留一点清凉：这份热，所为何来？'
   },
   earth: {
     key: 'earth', mark: '土', name: '土', season: 'all', seasonName: '季末 · 载',
     motto: '载', companion: '信', tone: '黄',
-    note: '土寄旺于四时之末。《素问》说「四时各寄治十八日」；它承上启下，不争先，却是四时得以交接的厚实。'
+    note: '土寄旺于四时之末。《素问》说「四时各寄治十八日」；它承上启下，不争先，却是四时得以交接的厚实。土配信，是说过的话、担过的事都落到实处。今日可问：有什么正等着我来承接？'
   },
   metal: {
     key: 'metal', mark: '金', name: '金', season: 'autumn', seasonName: '秋 · 收',
     motto: '收', companion: '义', tone: '白',
-    note: '秋气在金。果实收敛，叶落归根；有所收束，才显出轮廓与分寸。检点所得，也舍得放下枝头不必再留的叶。'
+    note: '秋气在金。果实收敛，叶落归根；有所收束，才显出轮廓与分寸。金配义，是舍得放下枝头不必再留的叶，也守住该守的界限。今日检点所得，可问：何者当留，何者当舍？'
   },
   water: {
     key: 'water', mark: '水', name: '水', season: 'winter', seasonName: '冬 · 藏',
     motto: '藏', companion: '智', tone: '玄',
-    note: '冬气在水。水面沉静，根须向深处；留白与蓄藏，也是生长的一部分。慢一点，把力量收回到心里。'
+    note: '冬气在水。水面沉静，根须向深处；留白与蓄藏，也是生长的一部分。水配智，是在静处照见自己，不急于表态。今日慢一点，把力量收回心里，可问：此时最该看清的是什么？'
   }
 };
 
@@ -120,22 +120,22 @@ const GREEK_PHASES: Record<string, PhaseInfo> = {
   fire: {
     key: 'fire', mark: '火', name: '火', greekName: 'πῦρ', roman: 'pyr', season: 'summer', seasonName: '夏 · 火',
     motto: '照', companion: '热望与行动', tone: '赭',
-    note: '火是日光、炉火与生命的热。它向上、照亮，也会耗尽；恩培多克勒把它列为万物四根之一。今日所向，是否值得这束光？'
+    note: '火是日光、炉火与生命的热。它向上、照亮，也会耗尽；恩培多克勒把它列为万物四根之一。火配热望与行动，是向所信之事迈出的一步。今日所向，是否值得这束光？'
   },
   air: {
     key: 'air', mark: '气', name: '气', greekName: 'ἀήρ', roman: 'aēr', season: 'spring', seasonName: '春 · 气',
     motto: '息', companion: '言谈与筹思', tone: '银',
-    note: '气是天空、呼吸与风，是可见世界之间流动的余地。它让火不窒、水不滞、土不僵；也让思与言得以发生。'
+    note: '气是天空、呼吸与风，是可见世界之间流动的余地。它让火不窒、水不滞、土不僵；也让思与言得以发生。气配言谈与筹思，是先把话说清，再把路想明。今日可问：哪些话该说，哪些念头值得慢慢养？'
   },
   water: {
     key: 'water', mark: '水', name: '水', greekName: 'ὕδωρ', roman: 'hydōr', season: 'winter', seasonName: '冬 · 水',
     motto: '流', companion: '情绪与省察', tone: '靛',
-    note: '水是海潮、雨水与情绪的流动。它没有固定的形状，却能穿石载舟；赫拉克利特借河流说：万物在变，莫执着于一瞬。'
+    note: '水是海潮、雨水与情绪的流动。它没有固定的形状，却能穿石载舟；赫拉克利特借河流说：万物在变，莫执着于一瞬。水配情绪与省察，是看见心里的潮汐而不被它卷走。今日可问：此刻的波澜，想告诉我什么？'
   },
   earth: {
     key: 'earth', mark: '土', name: '土', greekName: 'γαῖα', roman: 'gaîa', season: 'autumn', seasonName: '秋 · 土',
     motto: '实', companion: '记忆与扎根', tone: '金',
-    note: '土是大地、石头与身体的坚实。大理石承住神庙，双脚承住每一步；变化之中，总要有可感、可靠的一处落脚。'
+    note: '土是大地、石头与身体的坚实。大理石承住神庙，双脚承住每一步；变化之中，总要有可感、可靠的一处落脚。土配记忆与扎根，是把值得的人和事安放在日常里。今日可问：我正在何处落稳脚跟，又把谁记在心上？'
   }
 };
 

@@ -42,7 +42,7 @@ async function waitForClass(page, selector, className) {
   try {
     app = await electron.launch({
       ...(packagedExecutable ? { executablePath: path.resolve(packagedExecutable) } : {}),
-      args: packagedExecutable ? [] : [rootDir],
+      args: packagedExecutable ? ['--no-sandbox', '--disable-gpu'] : [rootDir, '--no-sandbox', '--disable-gpu'],
       cwd: rootDir,
       env: { ...process.env, SUISHIJIAN_USER_DATA: path.join(tmp, 'user'), SUISHIJIAN_DATA_DIR: path.join(tmp, '岁时笺') },
       timeout: 30000
@@ -148,7 +148,7 @@ async function waitForClass(page, selector, className) {
     await clearToasts(page);
     step('希腊主题的日记不是换成蓝皮的中文日记：章法、着重、还素、心迹、省察与德性小印都进入写作流程');
 
-    // 4. 友爱与人物：以亚里士多德的灵魂三分作卷首，理性、血气、欲求各有分寸。
+    // 4. 友爱与人物：以柏拉图的灵魂三分作卷首，理性、血气、欲求各有分寸。
     const peopleAction = page.locator('.top-action').filter({ hasText: /友爱与人物/ });
     await peopleAction.click();
     await page.locator('.modal-title', { hasText: /友爱与人物/ }).waitFor();
@@ -157,6 +157,7 @@ async function waitForClass(page, selector, className) {
     assert.ok(friendship.includes('理性') && friendship.includes('血气') && friendship.includes('欲求'));
     assert.ok(friendship.includes('灵魂'));
     assert.ok(friendship.includes('Ψυχή') && friendship.includes('λόγος') && friendship.includes('θυμός') && friendship.includes('ἐπιθυμία'), '灵魂三分概念应带回希腊原词');
+    assert.ok(friendship.includes('柏拉图') && friendship.includes('理想国'), '灵魂三分的署名与出处应为柏拉图《理想国》');
     assert.equal(await page.locator('.sage-cards').count(), 0, '不应再把三位哲学家列成卡片列表');
     await page.locator('.soul-scene-greek').scrollIntoViewIfNeeded();
     await clearToasts(page);

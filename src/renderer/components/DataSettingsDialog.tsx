@@ -27,6 +27,7 @@ import { VOICE, WORLD } from '../themeCulture';
 import { cx, errorMessage, Modal, useUi } from '../ui';
 import ImportPreviewDialog from './ImportPreviewDialog';
 import IntroSheet from './IntroSheet';
+import SyncSettingsSection from './SyncSettingsSection';
 import ZodiacChart from './ZodiacChart';
 
 function ToggleRow({
@@ -101,6 +102,13 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
   const [volumeDraft, setVolumeDraft] = useState(bootstrap.settings.reminderVolume);
   const [handoffPath, setHandoffPath] = useState(false);
   const [introOpen, setIntroOpen] = useState(false);
+  const [zoomDraft, setZoomDraft] = useState<number | null>(null);
+  /** 网页端：桌面专属入口（小表盘、界面缩放、托盘、开机自启、本机文件位置、AI 交接）不出现。 */
+  const isWeb = bootstrap.platform === 'web';
+  const uiZoomSetting = bootstrap.settings.uiZoom ?? 'auto';
+  const isAutoZoom = uiZoomSetting === 'auto';
+  const manualZoom = typeof uiZoomSetting === 'number' ? uiZoomSetting : 1;
+  const shownZoom = zoomDraft ?? manualZoom;
 
   const patchSetting = async (key: keyof AppSettings, value: AppSettings[keyof AppSettings], message?: string) => {
     if (settingBusy) return;
@@ -118,6 +126,13 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
     } finally {
       setSettingBusy(null);
     }
+  };
+
+  const commitZoomSlider = () => {
+    const value = zoomDraft;
+    if (value === null) return;
+    if (!isAutoZoom && Math.abs(value - manualZoom) < 0.005) { setZoomDraft(null); return; }
+    void patchSetting('uiZoom', value, '界面缩放已调整为 ' + Math.round(value * 100) + '%').then(() => setZoomDraft(null));
   };
 
   const runFileAction = async (key: string, action: () => Promise<void>) => {
@@ -200,10 +215,12 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
                 <strong>{snapshot.name}</strong>
                 <code title={snapshot.path}>{snapshot.path}</code>
               </div>
-              <button className="btn btn-ghost btn-sm" onClick={() => void reveal()} disabled={fileBusy !== null}>
-                {fileBusy === 'reveal' ? <LoaderCircle size={14} className="spin" /> : <FolderOpen size={14} strokeWidth={1.6} />}
-                {voice.openFolder}
-              </button>
+              {!isWeb && (
+                <button className="btn btn-ghost btn-sm" onClick={() => void reveal()} disabled={fileBusy !== null}>
+                  {fileBusy === 'reveal' ? <LoaderCircle size={14} className="spin" /> : <FolderOpen size={14} strokeWidth={1.6} />}
+                  {voice.openFolder}
+                </button>
+              )}
             </div>
             <div className="vault-stats">
               {statItems.map(([label, count]) => (
@@ -239,6 +256,56 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
                 </button>
               ))}
             </div>
+            {!isWeb && (
+            <div className="zoom-setting" data-testid="zoom-setting">
+              <div className="zoom-setting-head">
+                <div>
+                  <strong>界面缩放</strong>
+                  <span>{isAutoZoom ? '自动跟随屏幕计算；若觉得偏小或偏大，可切到手动调节' : '手动比例，改完立即生效；放大后可用滚动条上下查看'}</span>
+                </div>
+                <b>{isAutoZoom ? '自动' : Math.round(shownZoom * 100) + '%'}</b>
+              </div>
+              <div className="zoom-setting-row">
+                <div className="segmented" role="group" aria-label="界面缩放方式">
+                  <button
+                    type="button"
+                    className={cx(isAutoZoom && 'active')}
+                    aria-pressed={isAutoZoom}
+                    disabled={settingBusy !== null}
+                    onClick={() => { setZoomDraft(null); if (!isAutoZoom) void patchSetting('uiZoom', 'auto', '界面缩放已切回自动'); }}
+                  >
+                    自动
+                  </button>
+                  <button
+                    type="button"
+                    className={cx(!isAutoZoom && 'active')}
+                    aria-pressed={!isAutoZoom}
+                    disabled={settingBusy !== null}
+                    onClick={() => { if (isAutoZoom) { setZoomDraft(null); void patchSetting('uiZoom', 1, '界面缩放已设为手动 100%'); } }}
+                  >
+                    手动
+                  </button>
+                </div>
+                <div className={cx('zoom-slider', isAutoZoom && 'is-disabled')}>
+                  <span>75%</span>
+                  <input
+                    type="range"
+                    min={75}
+                    max={150}
+                    step={5}
+                    value={Math.round(shownZoom * 100)}
+                    aria-label="手动界面缩放比例"
+                    disabled={isAutoZoom || settingBusy !== null}
+                    onChange={(event) => setZoomDraft(Number(event.target.value) / 100)}
+                    onPointerUp={commitZoomSlider}
+                    onTouchEnd={commitZoomSlider}
+                    onKeyUp={commitZoomSlider}
+                  />
+                  <span>150%</span>
+                </div>
+              </div>
+            </div>
+            )}
             <p className="settings-footnote">{voice.quoteHint}</p>
             {theme === 'greek' && <ZodiacChart />}
           </section>
@@ -269,12 +336,15 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
             </div>
           </section>
 
+          <SyncSettingsSection />
+
+          {!isWeb && (
           <section className="settings-section" data-testid="intro-entry">
             <div className="settings-section-head">
               <span className="settings-section-icon"><BookOpen size={18} strokeWidth={1.6} /></span>
               <div>
                 <h3>说明</h3>
-                <p>《岁时笺》是什么、能做什么、两套主题与德性系统，以及三支成片（岁时笺 2.0 正片、lumière、拼接品）。点开是一页单独的纸。</p>
+                <p>《岁时笺》是什么、能做什么、两套主题与德性系统、2.2 起的账号与自动同步、网页版与手机主屏幕，以及三支成片（岁时笺 2.0 正片、lumière、拼接品）。点开是一页单独的纸。</p>
               </div>
             </div>
             <div className="settings-inline-actions">
@@ -284,7 +354,9 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
               </button>
             </div>
           </section>
+          )}
 
+          {!isWeb && (
           <section className="settings-section" data-testid="ai-handoff">
             <div className="settings-section-head">
               <span className="settings-section-icon"><Bot size={18} strokeWidth={1.6} /></span>
@@ -318,6 +390,7 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
               交接说明只读取程序版本、运行环境、界面偏好与册页的「数量统计」，不读取姓名、备注、日记正文、照片或提醒内容。
             </p>
           </section>
+          )}
 
           <section className="settings-section">
             <div className="settings-section-head">
@@ -361,6 +434,7 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
                 disabled={settingBusy !== null}
                 onChange={(next) => void patchSetting('reminderSoundEnabled', next)}
               />
+              {!isWeb && (
               <ToggleRow
                 icon={bootstrap.settings.closeToTray ? <Bell size={17} strokeWidth={1.6} /> : <BellOff size={17} strokeWidth={1.6} />}
                 title={voice.trayToggle}
@@ -369,6 +443,8 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
                 disabled={settingBusy !== null}
                 onChange={(next) => void patchSetting('closeToTray', next)}
               />
+              )}
+              {!isWeb && (
               <ToggleRow
                 icon={<Power size={17} strokeWidth={1.6} />}
                 title={voice.autoStartToggle}
@@ -377,6 +453,7 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
                 disabled={settingBusy !== null}
                 onChange={(next) => void patchSetting('launchAtLogin', next)}
               />
+              )}
             </div>
             <div className="sound-tuning">
               <div className="field">
@@ -435,7 +512,7 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
                 />
               </div>
             </div>
-            {!bootstrap.notificationSupported && (
+            {!isWeb && !bootstrap.notificationSupported && (
               <div className="notice notice-warn settings-notice">
                 <BellOff size={16} strokeWidth={1.6} />
                 <p>{extras.notificationUnavailable}</p>
@@ -447,6 +524,7 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
             </p>
           </section>
 
+          {!isWeb && (
           <section className="settings-section">
             <div className="settings-section-head">
               <span className="settings-section-icon"><MonitorUp size={18} strokeWidth={1.6} /></span>
@@ -474,6 +552,7 @@ export default function DataSettingsDialog({ onClose }: { onClose(): void }) {
               />
             </div>
           </section>
+          )}
 
           <footer className="settings-colophon">
             <span>{voice.footer.replace('{version}', bootstrap.appVersion)}</span>

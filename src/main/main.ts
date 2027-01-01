@@ -10,13 +10,20 @@ import {
   ipcMain,
   Menu,
   nativeImage,
+  net,
   Notification,
+  powerMonitor,
+  safeStorage,
   screen,
   shell,
   Tray
 } from 'electron';
-import type { AiHandoffOptions, CarePreferenceInput, DiaryImageInput, DiarySaveInput, OccasionInput, PersonInput, PersonProfilePatch, RelationshipInput, ReminderSoundId, SettingsPatch, TodoInput, GroupInput } from '../shared/types';
+import type { AiHandoffOptions, CarePreferenceInput, DiaryImageInput, DiarySaveInput, OccasionInput, PersonInput, PersonProfilePatch, RelationshipInput, ReminderSoundId, SettingsPatch, SyncBindMode, SyncVerifyInput, TodoInput, GroupInput } from '../shared/types';
 import { APP_NAME } from '../shared/types';
+import { SyncEngine } from './sync/engine';
+import { createSdkSyncCloud } from './sync/cloudClient';
+import { EncryptedSessionStorage, FileSyncStore } from './sync/store';
+import { planWindowForWorkArea } from '../shared/uiScale';
 import { todayIso } from '../shared/date';
 import type { ReminderCandidate } from '../shared/reminders';
 import { fillCopy, MAIN_COPY } from '../shared/themeWorld';
@@ -33,6 +40,7 @@ let tray: Tray | null = null;
 let preferences: PreferencesStore;
 let vault: Vault | null = null;
 let scheduler: ReminderScheduler | null = null;
+let syncEngine: SyncEngine | null = null;
 let quitting = false;
 let vaultError: string | null = null;
 let pendingNavigation: string | null = null;
@@ -184,6 +192,7 @@ function activateVaultFile(filePath: string): void {
   startScheduler();
   broadcast('vault:changed', vault.snapshot());
   syncWidget();
+  void syncEngine?.onVaultSwitch();
 }
 
 function createNewVault(seed: boolean, directory?: string | null): void {
@@ -216,6 +225,7 @@ function createNewVault(seed: boolean, directory?: string | null): void {
   startScheduler();
   broadcast('vault:changed', vault.snapshot());
   syncWidget();
+  void syncEngine?.onVaultSwitch();
 }
 
 function navigateToDate(iso: string): void {
@@ -245,15 +255,57 @@ function showToday(): void {
   navigateToDate(todayIso());
 }
 
+let screenScaleHooked = false;
+
+/** 当前界面缩放设定：'auto' 或手动比例（0.75–1.5）。 */
+function currentUiZoom(): 'auto' | number {
+  const value = preferences?.preferences?.uiZoom;
+  return typeof value === 'number' && Number.isFinite(value) ? value : 'auto';
+}
+
+/**
+ * 按窗口所在屏幕的工作区应用缩放（自动或手动比例）。
+ * resize=true（用户改了缩放设置）时同时把窗口调整到该比例适合的尺寸，并居中限制在工作区内；
+ * 切换显示器 / 分辨率时只重算比例，不动窗口的位置与大小。
+ */
+function applyUiScale(window: BrowserWindow | null, resize = false): void {
+  if (!window || window.isDestroyed()) return;
+  try {
+    const bounds = window.getBounds();
+    const display = screen.getDisplayMatching(bounds);
+    const plan = planWindowForWorkArea(display.workAreaSize, currentUiZoom());
+    if (resize && !window.isMaximized() && !window.isFullScreen()) {
+      const area = display.workArea;
+      const x = Math.max(area.x, Math.min(area.x + area.width - plan.width, Math.round(bounds.x + (bounds.width - plan.width) / 2)));
+      const y = Math.max(area.y, Math.min(area.y + area.height - plan.height, Math.round(bounds.y + (bounds.height - plan.height) / 2)));
+      window.setBounds({ x, y, width: plan.width, height: plan.height });
+    }
+    window.webContents.setZoomFactor(plan.zoom);
+  } catch {
+    // 页面尚未加载完成时静默跳过；did-finish-load 会再次应用。
+  }
+}
+
+function hookAutoScale(): void {
+  if (screenScaleHooked) return;
+  screenScaleHooked = true;
+  const reapply = () => applyUiScale(mainWindow);
+  screen.on('display-metrics-changed', reapply);
+  screen.on('display-added', reapply);
+  screen.on('display-removed', reapply);
+}
+
 function createWindow(): void {
   if (mainWindow && !mainWindow.isDestroyed()) return;
   const isWindows = process.platform === 'win32';
   const windowCopy = mainCopy().window;
+  // 按所在屏幕的工作区等比规划窗口与界面缩放：小屏不溢出，大屏不局促。
+  const plan = planWindowForWorkArea(screen.getPrimaryDisplay().workAreaSize, currentUiZoom());
   mainWindow = new BrowserWindow({
-    width: 1360,
-    height: 900,
-    minWidth: 1080,
-    minHeight: 720,
+    width: plan.width,
+    height: plan.height,
+    minWidth: Math.round(1040 * plan.zoom),
+    minHeight: Math.round(680 * plan.zoom),
     backgroundColor: windowCopy.background,
     title: APP_NAME,
     icon: assetPath(isWindows ? 'icon.ico' : 'icon.png'),
@@ -276,6 +328,7 @@ function createWindow(): void {
   Menu.setApplicationMenu(null);
   mainWindow.once('ready-to-show', () => mainWindow?.show());
   mainWindow.webContents.on('did-finish-load', () => {
+    applyUiScale(mainWindow);
     if (pendingNavigation) {
       const target = pendingNavigation;
       pendingNavigation = null;
@@ -300,6 +353,13 @@ function createWindow(): void {
   mainWindow.loadFile(path.join(app.getAppPath(), 'dist', 'renderer', 'index.html')).catch((error) => {
     console.error('加载界面失败', error);
   });
+  // 拖到另一块屏幕时也按那块屏幕重新缩放。
+  mainWindow.on('moved', () => applyUiScale(mainWindow));
+  // 切回前台时核对云端（未登录 / 未绑定 / 正在同步时引擎会自行跳过）。
+  mainWindow.on('focus', () => {
+    if (vault) void syncEngine?.pull('focus');
+  });
+  hookAutoScale();
 }
 
 function saveWidgetBounds(): void {
@@ -402,11 +462,61 @@ function requireVault(): Vault {
 
 function afterMutation(mutator: (current: Vault) => unknown): ReturnType<Vault['snapshot']> {
   const current = requireVault();
+  const previous = current;
   mutator(current);
   scheduler?.check();
   const snapshot = current.snapshot();
   broadcast('vault:changed', snapshot);
+  if (current === previous) syncEngine?.markLocalChange();
   return snapshot;
+}
+
+/**
+ * 账号与自动同步（2.2）：会话令牌用系统安全存储加密后落在 userData/sync/session.bin，
+ * 同步状态（绑定册、已同步版本、设备标识）落在 userData/sync/sync-state.json。日志不打印册页内容与令牌。
+ */
+function createSyncEngine(): SyncEngine {
+  const dir = path.join(app.getPath('userData'), 'sync');
+  const sessionStorage = new EncryptedSessionStorage(path.join(dir, 'session.bin'), {
+    available: () => {
+      try {
+        return safeStorage.isEncryptionAvailable();
+      } catch {
+        return false;
+      }
+    },
+    encrypt: (plain) => safeStorage.encryptString(plain).toString('base64'),
+    decrypt: (cipher) => safeStorage.decryptString(Buffer.from(cipher, 'base64'))
+  });
+  if (!sessionStorage.canPersist()) {
+    console.warn('[sync] 系统安全存储不可用：登录会话只保留在本次运行的内存中，不会写入磁盘。');
+  }
+  const cloud = createSdkSyncCloud({ storage: sessionStorage });
+  return new SyncEngine({
+    cloud,
+    store: new FileSyncStore(path.join(dir, 'sync-state.json')),
+    getVaultData: () => (vault ? vault.backupData() : null),
+    getVaultPath: () => (vault ? vault.path : null),
+    applyRemoteData: (data) => {
+      const current = requireVault();
+      current.replaceFromBackup(data);
+      scheduler?.check();
+      broadcast('vault:changed', current.snapshot());
+      syncWidget();
+    },
+    mergeRemoteData: (data) => {
+      const current = requireVault();
+      current.importBackup(data);
+      scheduler?.check();
+      broadcast('vault:changed', current.snapshot());
+      syncWidget();
+    },
+    isOnline: () => net.isOnline(),
+    isForeground: () => Boolean(mainWindow && !mainWindow.isDestroyed() && mainWindow.isFocused()),
+    idlePollMs: 30_000,
+    onState: (state) => sendToRenderer('sync:changed', state),
+    log: (message) => console.log(message)
+  });
 }
 
 function token(): string {
@@ -493,6 +603,7 @@ function registerIpc(): void {
 
   ipcMain.handle('group:create', (_event, input: GroupInput) => afterMutation((current) => current.createGroup(input)));
   ipcMain.handle('group:update', (_event, id: string, input: GroupInput) => afterMutation((current) => current.updateGroup(id, input)));
+  ipcMain.handle('group:reorder', (_event, ids: string[]) => afterMutation((current) => current.reorderGroups(ids)));
   ipcMain.handle('group:remove', (_event, id: string) => afterMutation((current) => current.removeGroup(id)));
   ipcMain.handle('person:create', (_event, input: PersonInput) => afterMutation((current) => current.createPerson(input)));
   ipcMain.handle('person:update', (_event, id: string, input: PersonInput) => afterMutation((current) => current.updatePerson(id, input)));
@@ -511,7 +622,7 @@ function registerIpc(): void {
   ipcMain.handle('todo:toggle', (_event, id: string, completed: boolean) => afterMutation((current) => current.toggleTodo(id, Boolean(completed))));
   ipcMain.handle('todo:remove', (_event, id: string) => afterMutation((current) => current.removeTodo(id)));
   ipcMain.handle('care:update', (_event, input: CarePreferenceInput) => afterMutation((current) => current.updateCare(input)));
-  const broadcastVault = () => { broadcast('vault:changed', requireVault().snapshot()); };
+  const broadcastVault = () => { broadcast('vault:changed', requireVault().snapshot()); syncEngine?.markLocalChange(); };
   ipcMain.handle('diary:get', (_event, date: string) => requireVault().getDiary(date));
   ipcMain.handle('diary:save', (_event, input: DiarySaveInput) => { const result = requireVault().saveDiary(input); broadcastVault(); return result; });
   ipcMain.handle('diary:add-image', (_event, input: DiaryImageInput) => { const result = requireVault().addDiaryImage(input); broadcastVault(); return result; });
@@ -526,17 +637,53 @@ function registerIpc(): void {
   });
 
   ipcMain.handle('settings:update', (_event, patch: SettingsPatch) => {
+    const zoomChanged = Boolean(patch && Object.prototype.hasOwnProperty.call(patch, 'uiZoom'));
     preferences.update(patch);
     applyAutoLaunch();
     syncWidget();
     applyThemeToWindows();
     createTray();
+    if (zoomChanged) applyUiScale(mainWindow, true);
     broadcast('settings:changed', preferences.publicSettings());
     return appBootstrap();
   });
   ipcMain.handle('app:show-main', (_event, iso?: string) => {
     showWindow();
     if (iso) navigateToDate(iso);
+  });
+
+  // ── 账号与同步 ──────────────────────────────────────────────────────────
+  const requireSync = () => {
+    if (!syncEngine) throw new Error('同步引擎尚未就绪');
+    return syncEngine;
+  };
+  ipcMain.handle('sync:state', () => requireSync().state());
+  ipcMain.handle('sync:send-otp', (_event, email: string) => requireSync().sendOtp(email));
+  ipcMain.handle('sync:verify-otp', (_event, input: SyncVerifyInput) => requireSync().verifyOtp(input));
+  ipcMain.handle('sync:logout', () => requireSync().logout());
+  ipcMain.handle('sync:bind', (_event, mode: SyncBindMode) => requireSync().bind(mode));
+  ipcMain.handle('sync:now', () => requireSync().syncNow());
+  ipcMain.handle('sync:restore-conflict', (_event, id: number) => requireSync().restoreConflict(Number(id)));
+  ipcMain.handle('sync:remove-conflict', (_event, id: number) => requireSync().removeConflict(Number(id)));
+  ipcMain.handle('sync:export-conflict', async (_event, id: number) => {
+    const data = await requireSync().conflictData(Number(id));
+    const copy = mainCopy().dialog;
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 16).replace('T', '-');
+    const result = await saveDialog({
+      title: '导出冲突副本',
+      defaultPath: path.join(app.getPath('documents'), `岁时笺-冲突副本-${stamp}.json`),
+      filters: [{ name: copy.exportBackupFilter, extensions: ['json'] }]
+    });
+    if (result.canceled || !result.filePath) return { canceled: true, fileName: null };
+    const envelope = {
+      format: 'suishijian-backup',
+      formatVersion: 3,
+      exportedAt: new Date().toISOString(),
+      appVersion: app.getVersion(),
+      data
+    };
+    fs.writeFileSync(result.filePath, JSON.stringify(envelope, null, 2), 'utf8');
+    return { canceled: false, fileName: path.basename(result.filePath) };
   });
 
   ipcMain.handle('data:export-backup', async () => {
@@ -591,6 +738,7 @@ function registerIpc(): void {
     scheduler?.check();
     const snapshot = current.snapshot();
     broadcast('vault:changed', snapshot);
+    syncEngine?.markLocalChange();
     return { result, snapshot };
   });
 
@@ -677,6 +825,7 @@ if (!hasSingleInstanceLock) {
   });
   app.on('before-quit', () => {
     quitting = true;
+    syncEngine?.dispose();
     scheduler?.stop();
     for (const notification of activeNotifications) notification.close();
     activeNotifications.clear();
@@ -702,6 +851,9 @@ if (!hasSingleInstanceLock) {
       }
     }
     applyAutoLaunch();
+    syncEngine = createSyncEngine();
+    powerMonitor.on('resume', () => { void syncEngine?.pull('resume'); });
+    void syncEngine.init();
     createWindow();
     createTray();
     if (vault) syncWidget();

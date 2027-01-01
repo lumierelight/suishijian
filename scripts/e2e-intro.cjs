@@ -15,7 +15,7 @@ function watch(page, errors) {
 }
 async function launchApp(rootDir, userData, dataDir) {
   const app = await electron.launch({
-    args: [rootDir],
+    args: [rootDir, '--no-sandbox', '--disable-gpu'],
     cwd: rootDir,
     env: { ...process.env, SUISHIJIAN_USER_DATA: userData, SUISHIJIAN_DATA_DIR: dataDir, SUISHI_INTRO_AUTOPLAY: '1' },
     timeout: 30000

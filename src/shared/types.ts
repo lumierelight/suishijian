@@ -16,6 +16,8 @@ export type OccasionLifeSource = 'birth' | 'death';
 export type Recurrence = 'yearly' | 'once';
 export type LunarLeapPolicy = 'regular' | 'leap_only';
 export type ThemeId = 'chinese' | 'greek';
+/** 界面缩放设定：auto 按屏幕工作区自动；number 为手动缩放比例。 */
+export type UiZoomSetting = 'auto' | number;
 export type ReminderSoundId = 'chime' | 'drop' | 'wood' | 'lyre';
 export type ReminderSoundChoice = ReminderSoundId | 'default' | 'silent';
 export type CareIconId = 'star' | 'heart' | 'flower' | 'feather' | 'bookmark' | 'moon' | 'bell' | 'lamp';
@@ -352,6 +354,8 @@ export interface AppSettings {
   widgetOpen: boolean;
   widgetPinned: boolean;
   widgetBounds: WidgetBounds | null;
+  /** 界面缩放：'auto' 按屏幕工作区自动；number 为手动比例（0.75–1.5）。 */
+  uiZoom: UiZoomSetting;
 }
 
 export interface WidgetBounds {
@@ -386,6 +390,7 @@ export interface SettingsPatch {
   widgetOpen?: boolean;
   widgetPinned?: boolean;
   widgetBounds?: WidgetBounds | null;
+  uiZoom?: UiZoomSetting;
 }
 
 export interface BackupData {
@@ -500,6 +505,55 @@ export interface SaveTemplateResult {
 export type ImportPreview = BackupPreview | RosterPreview;
 
 /**
+ * 账号与同步（2.2）：桌面主进程内置的云同步引擎对外暴露的状态与操作。
+ * 网页端由浏览器适配器实现同一接口，界面层无需区分两端。
+ */
+export type SyncStatusKind = 'signedOut' | 'idle' | 'syncing' | 'synced' | 'pending' | 'offline' | 'conflict' | 'error';
+
+export interface SyncConflictInfo {
+  id: number;
+  localRevision: number | null;
+  remoteRevision: number | null;
+  reason: string | null;
+  createdAt: string;
+  counts: Record<string, number>;
+}
+
+export interface SyncState {
+  signedIn: boolean;
+  email: string | null;
+  userId: string | null;
+  status: SyncStatusKind;
+  message: string;
+  lastSyncedAt: string | null;
+  lastSyncedRevision: number | null;
+  remoteRevision: number | null;
+  /** 云端是否已有这一册。 */
+  remoteExists: boolean;
+  /** 当前打开的册页是否已绑定为同步册。 */
+  bound: boolean;
+  vaultPath: string | null;
+  boundVaultPath: string | null;
+  deviceLabel: string;
+  online: boolean;
+  conflicts: SyncConflictInfo[];
+}
+
+export interface SyncLoginStart {
+  verificationId: string;
+  isExistingUser: boolean;
+}
+
+export interface SyncVerifyInput {
+  email: string;
+  verificationId: string;
+  token: string;
+  isExistingUser: boolean;
+}
+
+export type SyncBindMode = 'upload' | 'download' | 'merge';
+
+/**
  * 暴露给渲染进程的唯一接口。每个改动都重新返回完整快照，界面不直接接触数据库。
  */
 export interface SuishiApi {
@@ -513,6 +567,7 @@ export interface SuishiApi {
   group: {
     create(input: GroupInput): Promise<VaultSnapshot>;
     update(id: string, input: GroupInput): Promise<VaultSnapshot>;
+    reorder(ids: string[]): Promise<VaultSnapshot>;
     remove(id: string): Promise<VaultSnapshot>;
   };
   person: {
@@ -575,6 +630,19 @@ export interface SuishiApi {
   };
   intro: {
     ack(): Promise<void>;
+  };
+  sync: {
+    state(): Promise<SyncState>;
+    sendOtp(email: string): Promise<SyncLoginStart>;
+    verifyOtp(input: SyncVerifyInput): Promise<SyncState>;
+    logout(): Promise<SyncState>;
+    /** 把当前册页绑定为同步册：upload 以本机为准上传；download 以云端为准覆盖本机；merge 合并后上传。 */
+    bind(mode: SyncBindMode): Promise<SyncState>;
+    now(): Promise<SyncState>;
+    restoreConflict(id: number): Promise<SyncState>;
+    exportConflict(id: number): Promise<ExportResult>;
+    removeConflict(id: number): Promise<SyncState>;
+    onStateChanged(callback: (state: SyncState) => void): () => void;
   };
   onRemindersChanged(callback: () => void): () => void;
   onNavigateDate(callback: (iso: string) => void): () => void;

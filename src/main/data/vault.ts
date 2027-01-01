@@ -731,6 +731,23 @@ export class Vault {
     return this.snapshot();
   }
 
+  /** 依界面拖拽后的顺序重排分组；必须恰好给出当前全部分组一次。 */
+  reorderGroups(ids: string[]): VaultSnapshot {
+    const rows = this.db.prepare('SELECT id FROM groups').all() as Row[];
+    const existing = new Set(rows.map((row) => String(row.id)));
+    if (!Array.isArray(ids) || ids.length !== existing.size) throw new Error('分组顺序已变化，请重新排序');
+    const seen = new Set<string>();
+    for (const id of ids) {
+      if (typeof id !== 'string' || !existing.has(id) || seen.has(id)) throw new Error('分组顺序已变化，请重新排序');
+      seen.add(id);
+    }
+    const now = new Date().toISOString();
+    const update = this.db.prepare('UPDATE groups SET sort_order = ?, updated_at = ? WHERE id = ?');
+    this.transaction(() => {
+      ids.forEach((id, index) => update.run(index + 1, now, id));
+    });
+    return this.snapshot();
+  }
   removeGroup(id: string): VaultSnapshot {
     const row = this.db.prepare('SELECT system FROM groups WHERE id = ?').get(id) as Row | undefined;
     if (!row) throw new Error('分组不存在');
@@ -1525,6 +1542,35 @@ export class Vault {
       }
     });
     return added;
+  }
+
+  /**
+   * 用一份完整备份整册替换当前册页（云同步拉取远端时使用）。
+   * 先在临时内存库里完整校验一遍，校验通过才清空现有数据再导入，避免半途失败留下空册。
+   */
+  replaceFromBackup(data: BackupData): BackupCounts {
+    const probe = new Vault(':memory:');
+    try {
+      probe.importBackup(data);
+    } finally {
+      probe.close();
+    }
+    this.transaction(() => {
+      this.db.exec(
+        `DELETE FROM reminder_deliveries;
+         DELETE FROM diary_images;
+         DELETE FROM diaries;
+         DELETE FROM todos;
+         DELETE FROM relationships;
+         DELETE FROM occasion_people;
+         DELETE FROM occasions;
+         DELETE FROM person_groups;
+         DELETE FROM people;
+         DELETE FROM groups;`
+      );
+    });
+    this.importBackup(data);
+    return this.counts();
   }
 
   private requireGroupForImport(_id: string, _groupIds: Set<string>): void {

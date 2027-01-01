@@ -22,7 +22,7 @@ function step(name) {
   try {
     app = await electron.launch({
       ...(packagedExecutable ? { executablePath: path.resolve(packagedExecutable) } : {}),
-      args: packagedExecutable ? [] : [rootDir],
+      args: packagedExecutable ? ['--no-sandbox', '--disable-gpu'] : [rootDir, '--no-sandbox', '--disable-gpu'],
       cwd: rootDir,
       env: {
         ...process.env,
@@ -99,7 +99,7 @@ function step(name) {
     await widget.screenshot({ path: path.join(artifacts, 'e2e-v11-greek-widget.png') });
     step('新用户的桌面小表盘默认开启；爱琴海小表盘也按四时四根标出每日当令');
 
-    // 4. 友爱与人物：用亚里士多德的三重灵魂活动开卷，中文为骨，关键概念带希腊原词。
+    // 4. 友爱与人物：用柏拉图的三重灵魂活动开卷，中文为骨，关键概念带希腊原词。
     await page.locator('.top-actions').getByRole('button', { name: /友爱与人物/ }).click();
     await page.locator('.modal-title', { hasText: '友爱与人物' }).waitFor({ timeout: 15000 });
     const peopleText = await page.locator('.modal-panel').innerText();
@@ -109,6 +109,7 @@ function step(name) {
     const greekSoul = await page.locator('.soul-scene-greek').innerText();
     assert.ok(greekSoul.includes('灵魂') && greekSoul.includes('理性') && greekSoul.includes('血气') && greekSoul.includes('欲求'));
     assert.ok(greekSoul.includes('λόγος') && greekSoul.includes('θυμός') && greekSoul.includes('ἐπιθυμία'), '灵魂三分应带到希腊原词');
+    assert.ok(greekSoul.includes('柏拉图') && greekSoul.includes('理想国'), '灵魂三分的署名与出处应为柏拉图《理想国》');
     await page.locator('.modal-panel').last().locator('.modal-close').click();
     await page.locator('.modal-panel').waitFor({ state: 'detached' });
     step('友爱人物册用中文讲清理性、血气与欲求，并让 λόγος、θυμός、ἐπιθυμία 回到概念旁');

@@ -27,7 +27,11 @@ import type {
   AiHandoffResult,
   AiHandoffCopyResult,
   AiHandoffExportResult,
-  IntroMediaUrls
+  IntroMediaUrls,
+  SyncBindMode,
+  SyncLoginStart,
+  SyncState,
+  SyncVerifyInput
 } from '../shared/types';
 
 const invoke = <T>(channel: string, ...args: unknown[]): Promise<T> => ipcRenderer.invoke(channel, ...args);
@@ -48,6 +52,7 @@ const api: SuishiApi = {
   group: {
     create: (input: GroupInput) => invoke<VaultSnapshot>('group:create', input),
     update: (id: string, input: GroupInput) => invoke<VaultSnapshot>('group:update', id, input),
+    reorder: (ids: string[]) => invoke<VaultSnapshot>('group:reorder', ids),
     remove: (id: string) => invoke<VaultSnapshot>('group:remove', id)
   },
   person: {
@@ -110,6 +115,18 @@ const api: SuishiApi = {
   },
   intro: {
     ack: () => invoke<void>('intro:ack')
+  },
+  sync: {
+    state: () => invoke<SyncState>('sync:state'),
+    sendOtp: (email: string) => invoke<SyncLoginStart>('sync:send-otp', email),
+    verifyOtp: (input: SyncVerifyInput) => invoke<SyncState>('sync:verify-otp', input),
+    logout: () => invoke<SyncState>('sync:logout'),
+    bind: (mode: SyncBindMode) => invoke<SyncState>('sync:bind', mode),
+    now: () => invoke<SyncState>('sync:now'),
+    restoreConflict: (id: number) => invoke<SyncState>('sync:restore-conflict', id),
+    exportConflict: (id: number) => invoke<ExportResult>('sync:export-conflict', id),
+    removeConflict: (id: number) => invoke<SyncState>('sync:remove-conflict', id),
+    onStateChanged: (callback: (state: SyncState) => void) => subscribe('sync:changed', (state) => callback(state as SyncState))
   },
   onRemindersChanged: (callback: () => void) => subscribe('reminders:changed', callback),
   onNavigateDate: (callback: (iso: string) => void) => subscribe('app:navigate-date', (iso) => callback(String(iso))),

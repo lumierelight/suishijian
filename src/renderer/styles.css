@@ -2176,7 +2176,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 .date-row {
   display: flex;
-  align-items: center;
+  flex-direction: row;
+  align-items: flex-end;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -2341,8 +2342,28 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   align-items: center;
   gap: 2px;
   border-radius: 6px;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, opacity 0.15s ease;
 }
+
+.group-drag-handle {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 30px;
+  border-radius: 4px;
+  color: var(--ink-faint);
+  opacity: 0.42;
+  cursor: grab;
+  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.group-item:hover .group-drag-handle,
+.group-item:focus-within .group-drag-handle { opacity: 0.95; }
+.group-drag-handle:hover { background: rgba(255, 253, 247, 0.72); color: var(--ink-soft); }
+.group-drag-handle:active { cursor: grabbing; }
+.group-item.is-dragging { opacity: 0.42; }
+.group-item.is-drop-target { box-shadow: inset 0 2px 0 0 var(--gold); background: rgba(233, 216, 181, 0.25); }
 
 .group-item.active,
 .group-row.active {
@@ -4604,3 +4625,111 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .diary-editor span[data-virtue-tag] { display: inline-flex; align-items: center; margin: 0 3px; padding: 1px 7px; border: 1px solid rgba(154, 128, 90, .35); border-radius: 10px; background: rgba(246, 235, 214, .8); color: #6c4d30; font-family: var(--font-serif); font-size: .82em; font-weight: 600; line-height: 1.5; white-space: nowrap; vertical-align: baseline; cursor: default; user-select: none; }
 .diary-editor span[data-virtue-tag][data-virtue-path="thought"] { border-style: dashed; }
 .theme-greek .diary-editor span[data-virtue-tag] { border-color: rgba(104, 132, 156, .4); background: rgba(230, 240, 249, .85); color: #3d5870; }
+
+/* ── 记一件纪念：紧凑版面（2.1）──────────────────────────────────── */
+.occasion-modal .modal-top { padding: 12px 24px 8px; }
+.occasion-modal .modal-title { font-size: 21px; line-height: 1.25; }
+.occasion-modal .modal-close { top: 9px; right: 13px; }
+.occasion-modal .modal-body { padding: 10px 24px 12px; }
+.occasion-modal .modal-footer { padding: 8px 24px 10px; }
+.occasion-modal .footer-note { font-size: 9.5px; }
+.occasion-form { gap: 6px; }
+.occasion-form .form-section { gap: 5px; padding: 7px 10px 8px; }
+.occasion-form .form-section-title { font-size: 12.5px; }
+.occasion-form .field,
+.occasion-form .form-row { gap: 3px; }
+.occasion-form .form-row.two { gap: 9px; }
+.occasion-form .form-row.date-row { flex-direction: row; align-items: flex-end; gap: 6px; }
+.occasion-form .date-row .field { flex: 1 1 72px; }
+.occasion-form .date-row .calendar-field,
+.occasion-form .date-row .recurrence-field { flex: 0 0 auto; }
+.occasion-form .date-row .time-field { flex: 0 1 96px; }
+.occasion-form .reminder-grid { grid-template-columns: auto minmax(54px, 0.45fr) auto minmax(0, 1fr); gap: 6px 8px; }
+.occasion-form .reminder-grid select { grid-column: 2 / -1; }
+.modal-backdrop:has(.occasion-modal) { padding: 12px; }
+.modal-backdrop:has(.occasion-modal) .modal-panel { max-height: calc(100vh - 24px); }
+.occasion-form .field > label,
+.occasion-form .field-label-row > label,
+.occasion-form .field > .field-label-row > label,
+.occasion-form .field-label-row > span:first-child { font-size: 11px; }
+.occasion-form .field-caption { font-size: 9.5px; }
+.occasion-form .field input[type="text"],
+.occasion-form .field input[type="number"],
+.occasion-form .field input[type="time"],
+.occasion-form .field input:not([type]),
+.occasion-form .field select,
+.occasion-form .field textarea { min-height: 32px; padding: 4px 8px; font-size: 12.5px; line-height: 1.4; }
+.occasion-form .field textarea { min-height: 46px; line-height: 1.5; }
+.occasion-form .field-hint { font-size: 9.5px; line-height: 1.45; }
+.occasion-form .form-tone-note { margin: -2px 1px 0; font-size: 10px; line-height: 1.5; }
+.occasion-form .kind-tabs { gap: 6px; }
+.occasion-form .kind-tab { padding: 6px 9px; }
+.occasion-form .kind-tab strong { font-size: 12px; }
+.occasion-form .kind-tab span { font-size: 9px; line-height: 1.4; }
+.occasion-form .segmented { padding: 2px; }
+.occasion-form .segmented button { min-height: 25px; padding: 3px 9px; font-size: 10.5px; }
+.occasion-form .reminder-box { gap: 6px; padding: 8px 10px; }
+.occasion-form .reminder-head { gap: 6px; }
+.occasion-form .reminder-copy { line-height: 1.45; }
+.occasion-form .reminder-grid { gap: 6px 10px; }
+.occasion-form .care-link-editor { margin-top: 6px; padding: 7px 9px; }
+.occasion-form .care-link-heading { margin-bottom: 5px; }
+.occasion-form .care-toggle-chip { padding: 3px 8px; }
+.occasion-form .person-select-line { gap: 6px; }
+.occasion-form .care-style-fields { margin-top: 6px; padding: 6px 8px; }
+.occasion-form .care-style-heading { margin-bottom: 3px; }
+.occasion-form .care-style-default { margin-bottom: 4px; }
+.occasion-form .care-style-fields .care-icon-grid { margin-top: 4px; gap: 3px; }
+.occasion-form .care-icon-choice { height: 23px; }
+.occasion-form .care-style-fields .care-name-line input { min-height: 28px; padding: 3px 6px; font-size: 11.5px; }
+.occasion-form .check-line,
+.occasion-form .radio-line { font-size: 11px; line-height: 1.45; }
+.occasion-form .form-error { padding: 5px 8px; }
+
+/* ── 界面缩放（自动 / 手动；2.1 缩放改进）───────────────────────── */
+.zoom-setting { margin-top: 10px; padding: 10px 12px; border: 1px solid rgba(151, 130, 96, 0.23); border-radius: 8px; background: rgba(255, 253, 247, 0.42); }
+.zoom-setting-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.zoom-setting-head > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.zoom-setting-head strong { font-family: var(--font-serif); font-size: 12.5px; font-weight: 600; color: var(--ink-soft); letter-spacing: .02em; }
+.zoom-setting-head span { font-family: var(--font-sans); font-size: 10.5px; color: var(--ink-faint); line-height: 1.5; }
+.zoom-setting-head b { flex: 0 0 auto; font-family: var(--font-number); font-size: 15px; font-weight: 600; color: var(--cinnabar-deep); }
+.zoom-setting-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.zoom-slider { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--font-sans); font-size: 9.5px; color: var(--ink-faint); }
+.zoom-slider input[type="range"] { flex: 1 1 auto; min-width: 0; height: 24px; accent-color: var(--cinnabar); cursor: pointer; }
+.zoom-slider.is-disabled { opacity: 0.45; }
+.zoom-slider.is-disabled input[type="range"] { cursor: not-allowed; }
+
+/* 小屏 / 手动放大到高于一屏时：整页可纵向滚动，而不是把底部裁掉。 */
+@media (max-height: 880px) and (min-width: 981px) {
+  body { overflow-y: auto; overflow-x: hidden; }
+  .app-page { height: auto; min-height: 100vh; overflow: visible; }
+}
+
+/* ── 账号与同步（2.2 新增）────────────────────────────────────────── */
+.sync-login { display: flex; flex-direction: column; gap: 10px; }
+.sync-login-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.sync-code-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; }
+.sync-code-row .field { flex: 1 1 180px; min-width: 0; }
+.sync-footnote { flex: 1 1 220px; min-width: 0; }
+.sync-account-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 10px 12px; border: 1px solid rgba(151, 130, 96, 0.23); border-radius: 8px; background: rgba(255, 253, 247, 0.42); }
+.sync-account-copy { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sync-account-copy strong { font-family: var(--font-serif); font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.sync-account-copy small { font-family: var(--font-sans); font-size: 10.5px; color: var(--ink-faint); }
+.sync-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong); font-family: var(--font-sans); font-size: 11px; color: var(--ink-soft); background: var(--paper-light); white-space: nowrap; }
+.sync-pill-ok { border-color: rgba(84, 123, 114, 0.45); color: #3f6259; background: rgba(84, 123, 114, 0.1); }
+.sync-pill-warn { border-color: rgba(163, 72, 54, 0.45); color: var(--cinnabar-deep); background: var(--cinnabar-soft); }
+.sync-status-text { margin-top: 8px; }
+.sync-bind { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 8px; background: rgba(255, 253, 247, 0.35); }
+.sync-bind-hint { margin: 0 0 8px; font-family: var(--font-sans); font-size: 11.5px; line-height: 1.6; color: var(--ink-soft); }
+.sync-bind-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sync-now-row { margin-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.sync-conflicts { margin-top: 12px; padding: 10px 12px; border: 1px solid rgba(163, 72, 54, 0.35); border-radius: 8px; background: rgba(241, 222, 214, 0.35); }
+.sync-conflicts-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; color: var(--cinnabar-deep); font-family: var(--font-sans); font-size: 11.5px; }
+.sync-conflicts-head strong { font-family: var(--font-serif); font-size: 13px; }
+.sync-conflicts-head span { color: var(--ink-soft); font-size: 10.5px; line-height: 1.5; }
+.sync-conflict-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sync-conflict-item { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 8px 10px; border-radius: 6px; background: rgba(255, 253, 247, 0.7); border: 1px solid rgba(151, 130, 96, 0.2); }
+.sync-conflict-copy { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sync-conflict-copy strong { font-family: var(--font-number); font-size: 12.5px; color: var(--ink); }
+.sync-conflict-copy small { font-family: var(--font-sans); font-size: 10.5px; color: var(--ink-faint); line-height: 1.5; }
+.sync-conflict-actions { display: flex; flex-wrap: wrap; gap: 6px; }

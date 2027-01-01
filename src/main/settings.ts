@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { REMINDER_SOUND_IDS, type AppSettings, type ReminderSoundId, type ThemeId } from '../shared/types';
+import { normalizeManualZoom } from '../shared/uiScale';
 
 export interface Preferences extends AppSettings {
   vaultPath: string | null;
@@ -20,6 +21,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   widgetOpen: true,
   widgetPinned: true,
   widgetBounds: null,
+  uiZoom: 'auto',
   vaultPath: null,
   introSeen: false
 };
@@ -51,6 +53,7 @@ export class PreferencesStore {
         widgetOpen: b('widgetOpen', true),
         widgetPinned: b('widgetPinned', true),
         widgetBounds: raw.widgetBounds && typeof raw.widgetBounds === 'object' ? raw.widgetBounds : null,
+        uiZoom: typeof raw.uiZoom === 'number' && Number.isFinite(raw.uiZoom) ? normalizeManualZoom(raw.uiZoom) : 'auto',
         vaultPath: typeof raw.vaultPath === 'string' && raw.vaultPath ? raw.vaultPath : null
         , introSeen: typeof raw.introSeen === 'boolean' ? raw.introSeen : true
       };
@@ -77,6 +80,8 @@ export class PreferencesStore {
     if (typeof patch.allDayReminderTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(patch.allDayReminderTime)) this.preferences.allDayReminderTime = patch.allDayReminderTime;
     if (typeof patch.widgetOpen === 'boolean') this.preferences.widgetOpen = patch.widgetOpen;
     if (typeof patch.widgetPinned === 'boolean') this.preferences.widgetPinned = patch.widgetPinned;
+    if (patch.uiZoom === 'auto') this.preferences.uiZoom = 'auto';
+    else if (typeof patch.uiZoom === 'number' && Number.isFinite(patch.uiZoom)) this.preferences.uiZoom = normalizeManualZoom(patch.uiZoom);
     if (patch.widgetBounds === null) this.preferences.widgetBounds = null;
     else if (patch.widgetBounds && ['x', 'y', 'width', 'height'].every((key) => Number.isFinite(Number((patch.widgetBounds as unknown as Record<string, unknown>)[key])))) {
       const w = patch.widgetBounds;

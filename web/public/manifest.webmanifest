@@ -1,0 +1,48 @@
+{
+  "id": "./",
+  "name": "岁时笺",
+  "short_name": "岁时笺",
+  "description": "一册温润的纸上光阴：农历月历、人物纪念、待办与日省，多设备同一册。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./?sharecode=HVUB5NUCAG",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#fbf6ea",
+  "theme_color": "#fbf6ea",
+  "categories": [
+    "lifestyle",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png?sharecode=HVUB5NUCAG",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png?sharecode=HVUB5NUCAG",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-192.png?sharecode=HVUB5NUCAG",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png?sharecode=HVUB5NUCAG",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

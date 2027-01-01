@@ -44,7 +44,7 @@ async function pickVirtue(page, { path, element, scene }) {
   try {
     app = await electron.launch({
       ...(packagedExecutable ? { executablePath: path.resolve(packagedExecutable) } : {}),
-      args: packagedExecutable ? [] : [rootDir],
+      args: packagedExecutable ? ['--no-sandbox', '--disable-gpu'] : [rootDir, '--no-sandbox', '--disable-gpu'],
       cwd: rootDir,
       env: { ...process.env, SUISHIJIAN_USER_DATA: path.join(tmp, 'user'), SUISHIJIAN_DATA_DIR: path.join(tmp, '岁时笺') },
       timeout: 30000

@@ -1,0 +1,256 @@
+/* 岁时笺网页版专用样式：只写 web 独有的登录门与移动端断点修补，不改桌面 2.1 的两份样式文件。
+   配色 / 字体一律取 styles.css 的变量（--paper / --ink / --cinnabar …），两套主题自然跟随。 */
+
+html, body { max-width: 100%; }
+body { overflow-x: hidden; }
+
+/* ── 登录门（2.1 纸感：宣纸底、朱砂印、楷体标题） ───────────────────── */
+.web-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(22px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 253, 246, 0.9), rgba(251, 246, 234, 0) 60%),
+    linear-gradient(180deg, #f8f1e1 0%, #f3e9d4 100%);
+  color: var(--ink);
+}
+.web-gate-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(84, 123, 114, 0.08), transparent 34%),
+    radial-gradient(circle at 88% 82%, rgba(163, 72, 54, 0.07), transparent 36%),
+    repeating-linear-gradient(0deg, rgba(120, 100, 70, 0.035) 0 1px, transparent 1px 4px);
+  mask-image: radial-gradient(120% 100% at 50% 40%, #000 40%, transparent 100%);
+}
+.web-login-card {
+  position: relative;
+  width: min(432px, 100%);
+  padding: 30px 30px 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 253, 247, 0.96), rgba(252, 247, 236, 0.94));
+  border: 1px solid rgba(151, 130, 96, 0.32);
+  border-radius: 6px;
+  box-shadow: 0 18px 48px rgba(74, 58, 38, 0.16), 0 2px 0 rgba(255, 255, 255, 0.8) inset, 0 0 0 4px rgba(255, 253, 247, 0.4);
+  font-family: var(--font-sans);
+}
+.web-login-card::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 8px;
+  bottom: 8px;
+  border: 1px solid rgba(163, 72, 54, 0.16);
+  border-radius: 3px;
+  pointer-events: none;
+}
+.web-login-head { text-align: center; margin-bottom: 18px; }
+.web-login-seal {
+  width: 44px; height: 44px; margin: 0 auto 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif); font-size: 24px; font-weight: 600; color: #fbf6ea;
+  background: var(--cinnabar); border-radius: 4px;
+  box-shadow: 0 2px 0 rgba(132, 58, 43, 0.55), 0 4px 10px rgba(163, 72, 54, 0.25);
+  letter-spacing: 0;
+}
+.web-login-kicker {
+  margin: 0 0 4px;
+  font-family: var(--font-serif); font-size: 12px; letter-spacing: 0.32em; color: var(--cinnabar-deep);
+}
+.web-login-title {
+  margin: 0;
+  font-family: var(--font-serif); font-size: 32px; font-weight: 600; letter-spacing: 0.18em; color: var(--ink);
+  text-indent: 0.18em;
+}
+.web-login-sub {
+  margin: 8px auto 0; max-width: 30em;
+  font-size: 12px; line-height: 1.7; color: var(--ink-soft); text-wrap: balance;
+}
+.web-login-form { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.web-login-form .field input {
+  width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px;
+  font-size: 15px; color: var(--ink); background: rgba(255, 253, 247, 0.9);
+  border: 1px solid var(--line-strong); border-radius: 4px;
+}
+.web-login-form .field input:focus { outline: none; border-color: var(--cinnabar); box-shadow: 0 0 0 3px rgba(163, 72, 54, 0.12); }
+.web-login-submit { width: 100%; height: 42px; justify-content: center; font-size: 14px; letter-spacing: 0.08em; }
+.web-login-hint { margin: 0; font-size: 11px; line-height: 1.6; color: var(--ink-faint); text-align: center; }
+.web-login-sent {
+  display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+  font-size: 12px; line-height: 1.6; color: var(--ink-soft);
+  background: rgba(84, 123, 114, 0.09); border: 1px solid rgba(84, 123, 114, 0.28); border-radius: 4px;
+}
+.web-login-sent strong { color: var(--ink); overflow-wrap: anywhere; }
+.web-login-secondary { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.web-login-notice { margin: 12px 0 0; display: flex; align-items: flex-start; gap: 8px; }
+.web-login-notice p { margin: 0; font-size: 12px; line-height: 1.6; }
+.web-login-divider { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; color: var(--ink-faint); font-size: 11px; }
+.web-login-divider::before, .web-login-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.web-login-oauth { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.web-login-oauth .btn { flex: 1 1 150px; justify-content: center; }
+.web-login-foot {
+  display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 18px;
+  font-size: 10.5px; color: var(--ink-faint); letter-spacing: 0.06em;
+}
+.web-login-foot i { width: 1px; height: 10px; background: var(--line-strong); }
+.web-gate-loading {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-family: var(--font-serif); color: var(--ink-soft); letter-spacing: 0.12em;
+}
+.web-gate-loading p { margin: 0; font-size: 13px; }
+
+/* ── 移动端断点修补（手机宽度：单列堆叠、不溢出、底部安全区） ────────── */
+@media (max-width: 980px) {
+  /* 桌面为固定 100vh 的三栏工作台；窄屏改为自然高度滚动，避免内容被裁切或撑出横向滚动条。 */
+  html, body { overflow-x: hidden; overflow-y: auto; height: auto; min-height: 100%; }
+  .app-page { height: auto !important; min-height: 100dvh; overflow: visible !important; padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+  .workspace { display: flex !important; flex-direction: column; gap: 14px; height: auto !important; overflow: visible !important; padding-left: 12px; padding-right: 12px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .quote-rail, .quote-footer, aside.quote-rail { display: none !important; }
+  .calendar-card, .day-panel, .day-card { width: auto !important; max-width: 100% !important; min-width: 0 !important; height: auto !important; }
+  .topbar, .app-header { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+}
+@media (max-width: 600px) {
+  .web-login-card { padding: 24px 18px 18px; border-radius: 5px; }
+  .web-login-title { font-size: 27px; }
+  .web-login-foot { flex-wrap: wrap; text-align: center; row-gap: 4px; }
+  .workspace { padding-left: 8px; padding-right: 8px; gap: 12px; }
+  .modal-panel { max-width: 100vw !important; width: 100vw !important; }
+}
+
+/* ── PWA：安装到主屏幕引导与独立窗口 ───────────────────────────── */
+html.pwa-install-visible .web-gate { padding-bottom: max(88px, calc(env(safe-area-inset-bottom) + 76px)); }
+.pwa-install {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 24px);
+  padding: 3px;
+  color: #2d2821;
+  background: rgba(253, 249, 240, 0.97);
+  border: 1px solid rgba(151, 130, 96, 0.38);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px -12px rgba(74, 58, 38, 0.5), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+}
+.pwa-install-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 8px 12px 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #2d2821;
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pwa-install-main:hover { background: rgba(163, 72, 54, 0.08); }
+.pwa-install-main svg { flex: none; color: #a34836; }
+.pwa-install-dismiss {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #8e8272;
+  cursor: pointer;
+}
+.pwa-install-dismiss:hover { background: rgba(120, 100, 70, 0.1); color: #5f5649; }
+
+.pwa-install-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  background: rgba(40, 32, 22, 0.44);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+.pwa-install-card {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 26px 24px 18px;
+  color: #2d2821;
+  background: linear-gradient(180deg, rgba(255, 253, 247, 0.99), rgba(252, 247, 236, 0.98));
+  border: 1px solid rgba(151, 130, 96, 0.36);
+  border-radius: 8px;
+  box-shadow: 0 26px 64px rgba(40, 30, 18, 0.34), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+}
+.pwa-install-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #8e8272;
+  cursor: pointer;
+}
+.pwa-install-close:hover { background: rgba(120, 100, 70, 0.1); }
+.pwa-install-mark {
+  width: 42px;
+  height: 42px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fbf6ea;
+  background: #a34836;
+  border-radius: 5px;
+  box-shadow: 0 2px 0 rgba(132, 58, 43, 0.55);
+  font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+  font-size: 23px;
+  font-weight: 600;
+}
+.pwa-install-title { margin: 0 0 6px; font-family: "Noto Serif SC", "Songti SC", "STSong", serif; font-size: 21px; font-weight: 600; letter-spacing: 0.06em; color: #2d2821; }
+.pwa-install-lead { margin: 0 0 14px; font-size: 13px; line-height: 1.75; color: #5f5649; }
+.pwa-install-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pwa-install-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.pwa-install-steps li > span { flex: none; width: 22px; height: 22px; margin-top: 1px; display: inline-grid; place-items: center; border-radius: 50%; background: rgba(163, 72, 54, 0.12); color: #843a2b; font-family: Georgia, "Times New Roman", serif; font-size: 12.5px; font-weight: 600; }
+.pwa-install-steps li > p { margin: 0; font-size: 13.5px; line-height: 1.7; color: #2d2821; }
+.pwa-install-note { margin: 14px 0 0; padding: 9px 11px; font-size: 12px; line-height: 1.7; color: #5f5649; background: rgba(175, 141, 82, 0.1); border: 1px solid rgba(175, 141, 82, 0.28); border-radius: 5px; }
+.pwa-install-actions { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+@media (max-width: 600px) {
+  .pwa-install { left: 50%; right: auto; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); }
+  .pwa-install-main { padding: 8px 8px 8px 12px; font-size: 12.5px; }
+  .pwa-install-card { padding: 24px 18px 16px; }
+  .pwa-install-title { font-size: 19px; }
+}
+
+/* 从主屏幕以独立窗口（standalone）打开时：页面延伸到状态栏下方，需要自己留出安全区。 */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; background-color: #fbf6ea; }
+  .topbar, .app-header { padding-top: max(14px, env(safe-area-inset-top)); }
+  .web-gate { padding-top: max(22px, env(safe-area-inset-top)); }
+}
+
+.pwa-install-fallback { margin: 0 0 12px; padding: 9px 11px; font-size: 12.5px; line-height: 1.7; color: #843a2b; background: rgba(163, 72, 54, 0.08); border: 1px solid rgba(163, 72, 54, 0.28); border-radius: 5px; }

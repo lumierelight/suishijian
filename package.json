@@ -1,6 +1,6 @@
 {
   "name": "suishijian",
-  "version": "2.0.0",
+  "version": "2.3.0",
   "description": "岁时笺 — 一册离线典雅的农历月历、人物关系、纪念、待办、日记与桌面小表盘。",
   "author": "岁时笺 contributors",
   "license": "MIT",
@@ -13,8 +13,8 @@
     "build:renderer": "vite build",
     "dev": "npm run build && electron .",
     "start": "electron .",
-    "test": "tsx --test tests/core.test.ts tests/vault.test.ts tests/scheduler.test.ts tests/v2.test.ts tests/v3.test.ts tests/formal.test.ts tests/migration.test.ts tests/people-profile.test.ts tests/life-dates.test.ts tests/care-style.test.ts tests/virtue.test.ts tests/handoff.test.ts tests/intro.test.ts",
-    "test:e2e": "npm run test:e2e:welcome && npm run test:e2e:v2 && npm run test:e2e:v3 && npm run test:e2e:formal && npm run test:e2e:theme-world && npm run test:e2e:v12 && npm run test:e2e:v13 && npm run test:e2e:v15 && npm run test:e2e:v16 && npm run test:e2e:handoff && npm run test:e2e:intro",
+    "test": "tsx --test tests/core.test.ts tests/vault.test.ts tests/scheduler.test.ts tests/v2.test.ts tests/v3.test.ts tests/formal.test.ts tests/migration.test.ts tests/people-profile.test.ts tests/life-dates.test.ts tests/care-style.test.ts tests/virtue.test.ts tests/handoff.test.ts tests/intro.test.ts tests/uiScale.test.ts tests/sync-engine.test.ts tests/web-vault-parity.test.ts",
+    "test:e2e": "npm run test:e2e:welcome && npm run test:e2e:v2 && npm run test:e2e:v3 && npm run test:e2e:formal && npm run test:e2e:theme-world && npm run test:e2e:v12 && npm run test:e2e:v13 && npm run test:e2e:v15 && npm run test:e2e:v16 && npm run test:e2e:handoff && npm run test:e2e:intro && npm run test:e2e:v21",
     "test:e2e:welcome": "node scripts/e2e-welcome-regression.cjs",
     "test:e2e:formal": "node scripts/e2e-formal.cjs",
     "test:e2e:theme-world": "node scripts/e2e-theme-world.cjs",
@@ -29,7 +29,11 @@
     "test:e2e:v15": "node scripts/e2e-v15.cjs",
     "test:e2e:v16": "node scripts/e2e-v16.cjs",
     "test:e2e:handoff": "node scripts/e2e-handoff.cjs",
-    "test:e2e:intro": "node scripts/e2e-intro.cjs"
+    "test:e2e:intro": "node scripts/e2e-intro.cjs",
+    "test:e2e:v21": "node scripts/e2e-v21.cjs",
+    "test:e2e:sync": "node scripts/e2e-sync.cjs",
+    "test:e2e:cross": "node scripts/e2e-cross.cjs",
+    "test:e2e:appearance": "node scripts/e2e-appearance.cjs"
   },
   "keywords": [
     "calendar",
@@ -40,6 +44,7 @@
     "electron"
   ],
   "dependencies": {
+    "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.7a7e653.202612091055",
     "@tiptap/extension-image": "^3.35.3",
     "@tiptap/extension-placeholder": "^3.35.3",
     "@tiptap/react": "^3.35.3",
@@ -93,7 +98,7 @@
         }
       ],
       "icon": "assets/icon.ico",
-      "artifactName": "岁时笺-正式版2.0.${ext}"
+      "artifactName": "岁时笺-正式版2.3.${ext}"
     },
     "nsis": {
       "oneClick": false,

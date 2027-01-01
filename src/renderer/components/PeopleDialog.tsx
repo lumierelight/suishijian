@@ -8,6 +8,7 @@ import {
   Check,
   Feather,
   Flower2,
+  GripVertical,
   Heart,
   Lamp,
   MapPin,
@@ -581,6 +582,8 @@ export default function PeopleDialog({ onClose }: { onClose(): void }) {
   const ui = useUi();
   const { snapshot, busy } = ui;
   const [selectedGroup, setSelectedGroup] = useState('all');
+  const [draggingGroupId, setDraggingGroupId] = useState<string | null>(null);
+  const [dragOverGroupId, setDragOverGroupId] = useState<string | null>(null);
   const [groupDraft, setGroupDraft] = useState<GroupDraft | null>(null);
   const [groupError, setGroupError] = useState('');
   const [personEditor, setPersonEditor] = useState<{ person?: Person } | null>(null);
@@ -674,6 +677,17 @@ export default function PeopleDialog({ onClose }: { onClose(): void }) {
     if (ok) await ui.commitSnapshot(window.suishi.group.remove(group.id), '分组已移除');
   };
 
+  /** 拖拽 / 键盘上下移动后，把新顺序交给册页持久化。 */
+  const reorderGroups = async (sourceId: string, targetId: string) => {
+    if (busy || sourceId === targetId) return;
+    const ids = snapshot.groups.map((group) => group.id);
+    const from = ids.indexOf(sourceId);
+    const to = ids.indexOf(targetId);
+    if (from < 0 || to < 0) return;
+    ids.splice(from, 1);
+    ids.splice(to, 0, sourceId);
+    await ui.commitSnapshot(window.suishi.group.reorder(ids), '分组顺序已更新');
+  };
   const deletePerson = async (person: Person, deleteOccasions: boolean) => {
     if (busy) return;
     const saved = await ui.commitSnapshot(
@@ -731,8 +745,52 @@ export default function PeopleDialog({ onClose }: { onClose(): void }) {
               {snapshot.groups.map((group) => {
                 const primaryCount = snapshot.people.filter((person) => person.groupId === group.id).length;
                 const active = currentGroup === group.id;
+                const dragging = draggingGroupId === group.id;
+                const dropTarget = dragOverGroupId === group.id && draggingGroupId !== group.id;
                 return (
-                  <div key={group.id} className={cx('group-item', active && 'active')}>
+                  <div
+                    key={group.id}
+                    className={cx('group-item', active && 'active', dragging && 'is-dragging', dropTarget && 'is-drop-target')}
+                    onDragOver={(event) => {
+                      if (!draggingGroupId || draggingGroupId === group.id) return;
+                      event.preventDefault();
+                      event.dataTransfer.dropEffect = 'move';
+                      if (dragOverGroupId !== group.id) setDragOverGroupId(group.id);
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      const sourceId = draggingGroupId ?? event.dataTransfer.getData('text/plain');
+                      setDragOverGroupId(null);
+                      setDraggingGroupId(null);
+                      if (sourceId) void reorderGroups(sourceId, group.id);
+                    }}
+                  >
+                    <span
+                      className="group-drag-handle"
+                      draggable
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`拖动调整分组顺序：${group.name}`}
+                      title="按住拖动，调整分组顺序；也可聚焦后按上下方向键"
+                      onDragStart={(event) => {
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', group.id);
+                        setDraggingGroupId(group.id);
+                      }}
+                      onDragEnd={() => { setDraggingGroupId(null); setDragOverGroupId(null); }}
+                      onKeyDown={(event) => {
+                        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+                        event.preventDefault();
+                        const ids = snapshot.groups.map((item) => item.id);
+                        const index = ids.indexOf(group.id);
+                        const next = index + (event.key === 'ArrowUp' ? -1 : 1);
+                        if (index < 0 || next < 0 || next >= ids.length) return;
+                        [ids[index], ids[next]] = [ids[next], ids[index]];
+                        void ui.commitSnapshot(window.suishi.group.reorder(ids), '分组顺序已更新');
+                      }}
+                    >
+                      <GripVertical size={13} strokeWidth={1.6} aria-hidden="true" />
+                    </span>
                     <button className="group-row" onClick={() => setSelectedGroup(group.id)}>
                       <i className="group-dot" style={{ backgroundColor: group.color }} />
                       <span className="group-row-name">{group.name}</span>

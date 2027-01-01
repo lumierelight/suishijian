@@ -57,3 +57,11 @@ scripts/_inject-demo-active.mts
 .env.*
 *.pem
 *.key
+
+# ── 2.3.0 结档：网页端子工程与内部文档 ─────────────────────────────
+web/node_modules/
+web/dist/
+web/artifacts/
+web/release/
+web/.vite/
+docs/internal/

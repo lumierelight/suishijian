@@ -3,7 +3,7 @@ import type { ThemeId } from '../../shared/types';
 
 /**
  * 人物册卷首不再用三个无名的“人”来比附一切关系。
- * 爱琴海从亚里士多德的灵魂三分出发；听竹从孟子四端出发。
+ * 爱琴海从柏拉图的灵魂三分出发；听竹从孟子四端出发。
  * 它们都是自己文化里“人如何成其为人”的图谱，和而后的人物小传相呼应。
  */
 const SOUL_SCENES: Record<ThemeId, {
@@ -16,7 +16,7 @@ const SOUL_SCENES: Record<ThemeId, {
 }> = {
   greek: {
     title: '灵魂',
-    eyebrow: '亚里士多德 · Ψυχή 灵魂三分',
+    eyebrow: '柏拉图 · Ψυχή 灵魂三分',
     intro: '理性、血气与欲求，不是互相排斥的三块，而是同一个人身上彼此听劝的三重活动。',
     marks: [
       { glyph: '理', name: '理性', greek: 'λόγος', gloss: '思辨 · 权衡', color: 'var(--cinnabar)' },
@@ -24,7 +24,7 @@ const SOUL_SCENES: Record<ThemeId, {
       { glyph: '欲', name: '欲求', greek: 'ἐπιθυμία', gloss: '向往 · 节制', color: '#8a6a35' }
     ],
     foot: '德性不是把人削成同一种模样，而是让他的每一重活动，都恰如其分。',
-    source: '据《尼各马可伦理学》Ⅰ.13 与Ⅱ'
+    source: '据《理想国》Ⅳ 435–441'
   },
   chinese: {
     title: '心性',

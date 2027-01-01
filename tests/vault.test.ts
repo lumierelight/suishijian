@@ -185,3 +185,23 @@ test('CSV 与名单：引号、逗号和换行可往返，模板五行均有效'
   assert.equal(duplicateParsed.valid.length, 1);
   assert.equal(duplicateParsed.invalid.length, 1);
 });
+
+test('分组排序：reorder 按给定顺序保存，并拒绝缺漏、重复或未知的分组名单', () => {
+  const vault = new Vault(':memory:');
+  try {
+    vault.createGroup({ name: '同学', color: '#547B72' });
+    const snapshot = vault.createGroup({ name: '故友', color: '#526986' });
+    assert.deepEqual(snapshot.groups.map((group) => group.name), ['未分组', '同学', '故友']);
+    const reversed = snapshot.groups.map((group) => group.id).reverse();
+    const reordered = vault.reorderGroups(reversed);
+    assert.deepEqual(reordered.groups.map((group) => group.name), ['故友', '同学', '未分组']);
+    assert.deepEqual(reordered.groups.map((group) => group.sortOrder), [1, 2, 3]);
+    assert.deepEqual(vault.snapshot().groups.map((group) => group.name), ['故友', '同学', '未分组'], '重排应持久化在册页里');
+    assert.throws(() => vault.reorderGroups(reversed.slice(0, 2)), /分组顺序已变化/);
+    assert.throws(() => vault.reorderGroups([reversed[0], reversed[0], reversed[1]]), /分组顺序已变化/);
+    assert.throws(() => vault.reorderGroups([...reversed.slice(0, 2), 'missing-group']), /分组顺序已变化/);
+    assert.deepEqual(vault.snapshot().groups.map((group) => group.name), ['故友', '同学', '未分组'], '失败的重排不改动册页');
+  } finally {
+    vault.close();
+  }
+});

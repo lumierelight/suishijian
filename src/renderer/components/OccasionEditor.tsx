@@ -361,6 +361,7 @@ export default function OccasionEditor({ occasion, defaultDate, defaultPersonId,
       eyebrow={voice.occasion.eyebrow}
       onClose={onClose}
       size="lg"
+      className="occasion-modal"
       footer={
         <>
           {occasion ? (
@@ -379,7 +380,7 @@ export default function OccasionEditor({ occasion, defaultDate, defaultPersonId,
         </>
       }
     >
-      <div className="form-body">
+      <div className="form-body occasion-form">
         {lifeManaged && (
           <div className="life-sync-note" id={lifeHintId} role="note" data-life-source={lifeSource ?? undefined}>
             <Heart size={14} strokeWidth={1.6} aria-hidden="true" />
@@ -516,23 +517,21 @@ export default function OccasionEditor({ occasion, defaultDate, defaultPersonId,
 
         <section className="form-section">
           <div className="form-section-title">二 · 依何历</div>
-          <div className="form-row two">
-            <div className="field">
+          <div className="form-row date-row">
+            <div className="field calendar-field">
               <span className="field-caption">历法</span>
               <div className="segmented" role="group" aria-label="历法" aria-describedby={lockedDescribedBy}>
                 <button type="button" className={cx(form.calendar === 'solar' && 'active')} onClick={() => onCalendar('solar')} aria-pressed={form.calendar === 'solar'} disabled={lifeManaged}>{voice.occasion.solar}</button>
                 <button type="button" className={cx(form.calendar === 'lunar' && 'active')} onClick={() => onCalendar('lunar')} aria-pressed={form.calendar === 'lunar'} disabled={lifeManaged}>{voice.occasion.lunar}</button>
               </div>
             </div>
-            <div className="field">
+            <div className="field recurrence-field">
               <span className="field-caption">多久一次</span>
               <div className="segmented" role="group" aria-label="重复方式" aria-describedby={lockedDescribedBy}>
                 <button type="button" className={cx(form.recurrence === 'yearly' && 'active')} onClick={() => onRecurrence('yearly')} aria-pressed={form.recurrence === 'yearly'} disabled={lifeManaged}>{voice.occasion.yearly}</button>
                 <button type="button" className={cx(form.recurrence === 'once' && 'active')} onClick={() => onRecurrence('once')} aria-pressed={form.recurrence === 'once'} disabled={lifeManaged}>{voice.occasion.oneOff}</button>
               </div>
             </div>
-          </div>
-          <div className="form-row date-row">
             <div className="field year-field">
               <label htmlFor={`${fieldId}-year`}>
                 {form.recurrence === 'once' ? '所在年份' : form.kind === 'birthday' ? '出生年' : '起始年'}
