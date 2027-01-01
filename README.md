@@ -45,7 +45,7 @@
 
 ### 直接安装
 
-到 [GitHub Releases](https://github.com/lumierelight/suishijian/releases) 下载 `岁时笺-正式版2.0.exe` 运行；也可使用免安装版 `win-unpacked/岁时笺.exe`（若 Release 提供）。
+到 [GitHub Releases](https://github.com/lumierelight/suishijian/releases) 下载 `Suishijian-2.0.0-setup.exe` 运行（即「岁时笺 2.0 正式版」安装程序；GitHub 附件名不支持中文，故用 ASCII 名，与 `SHA256SUMS.txt` 里的 `岁时笺-正式版2.0.exe` 是同一文件）。
 
 1. 「以示例开卷」可先看虚构的示例册；「新建空白册」从空白开始。示例册里的姓名、生日、事件与照片均为虚构或生成内容。
 2. 新册默认在「文档 / 岁时笺数据 / 岁时笺.suishijian」，欢迎页和设置里都能另选位置。所有个人资料都在这一个文件。
