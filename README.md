@@ -45,7 +45,7 @@
 
 ### 直接安装
 
-运行 `../02-发布与安装包/岁时笺-正式版2.0.exe`；只想先用免安装版，也可运行 `../02-发布与安装包/win-unpacked/岁时笺.exe`。
+到 [GitHub Releases](https://github.com/lumierelight/suishijian/releases) 下载 `岁时笺-正式版2.0.exe` 运行；也可使用免安装版 `win-unpacked/岁时笺.exe`（若 Release 提供）。
 
 1. 「以示例开卷」可先看虚构的示例册；「新建空白册」从空白开始。示例册里的姓名、生日、事件与照片均为虚构或生成内容。
 2. 新册默认在「文档 / 岁时笺数据 / 岁时笺.suishijian」，欢迎页和设置里都能另选位置。所有个人资料都在这一个文件。
@@ -57,8 +57,11 @@
 
 需要 Node.js、npm 与 Windows（本机 Node 26.13 / npm 11.20 下验证）。PowerShell 若拦截 `npm.ps1`，请用 `npm.cmd`。
 
+> 公开仓库不含 `media/combined-film.mp4`（说明纸页内嵌的成片，约 20 MB，避免大二进制进仓库）。从源码运行/构建时若没有它，程序照常可用，只是「说明」页的影片会显示“影片没有找到”。需要时从 Releases 的附件下载 `combined-film.mp4`，放到项目根目录的 `media/` 下；安装包已内置该成片。
+
 ```powershell
-cd K:\岁时笺\01-程序源码
+git clone https://github.com/lumierelight/suishijian.git
+cd suishijian
 npm.cmd install
 npm.cmd run build
 npm.cmd start
@@ -68,11 +71,11 @@ npm.cmd start
 
 ```powershell
 $env:ELECTRON_BUILDER_BINARIES_MIRROR = 'https://npmmirror.com/mirrors/electron-builder-binaries/'
-npm.cmd run dist   # ..\02-发布与安装包\岁时笺-正式版2.0.exe
-npm.cmd run pack   # 免安装目录 ..\02-发布与安装包\win-unpacked
+npm.cmd run dist   # release\岁时笺-正式版2.0.exe
+npm.cmd run pack   # 免安装目录 release\win-unpacked
 ```
 
-`package.json` 的 `electronDist` 复用本机 Electron 运行时；`electron-builder` 仍会下载 NSIS 等工具。`../02-发布与安装包/` 是构建产物（`package.json` 的 `build.directories.output`），不进入源码仓库。
+`package.json` 的 `electronDist` 复用本机 Electron 运行时；`electron-builder` 仍会下载 NSIS 等工具。`release/` 是构建产物（`package.json` 的 `build.directories.output`），不进入源码仓库。
 
 ### 测试
 
@@ -88,7 +91,7 @@ npm.cmd run test:e2e:intro    # 只跑「说明」纸页五步（首启自动播
 npm.cmd run smoke             # 欢迎页与主界面截图小冒烟
 
 # 也可以让验收直接指向打包后的程序
-$env:SUISHI_E2E_EXECUTABLE = '..\02-发布与安装包\win-unpacked\岁时笺.exe'
+$env:SUISHI_E2E_EXECUTABLE = 'release\win-unpacked\岁时笺.exe'
 npm.cmd run test:e2e
 ```
 

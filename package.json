@@ -67,7 +67,7 @@
     "copyright": "Copyright © 2026 岁时笺 contributors",
     "electronDist": "node_modules/electron/dist",
     "directories": {
-      "output": "../02-发布与安装包",
+      "output": "release",
       "buildResources": "assets"
     },
     "files": [
