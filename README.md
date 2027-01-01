@@ -63,7 +63,7 @@ npm.cmd run e2e:pwa    # PWA 验收（需先 build + start；可传 URL）
 
 ## 安装
 
-当前版本 **2.3.0**（Windows 10/11 x64）。从 [GitHub Releases v2.3.0](https://github.com/lumierelight/suishijian/releases/tag/v2.3.0) 下载 **`岁时笺-正式版2.3.exe`**；本地归档副本在 `K:\岁时笺\02-发布与安装包\岁时笺-正式版2.3.exe`，校验值见同目录 `SHA256SUMS-2.3.txt`（Release 附件同名）。
+当前版本 **2.3.0**（Windows 10/11 x64）。从 [GitHub Releases v2.3.0](https://github.com/lumierelight/suishijian/releases/tag/v2.3.0) 下载 **`Suishijian-2.3.0-setup.exe`**（GitHub 附件名用 ASCII；与本地归档的 `K:\岁时笺\02-发布与安装包\岁时笺-正式版2.3.exe` 是同一文件，SHA-256 相同）；校验值见本地 `SHA256SUMS-2.3.txt` 与 Release 附件 `SHA256SUMS-2.3.txt`。
 
 - 安装包未签名：若 SmartScreen 或安全软件提示，请核对校验值后选择「更多信息 → 仍要运行」。
 - 首次打开会先看到「说明」纸页并自动播放成片；关闭后是欢迎界面：以例卷开卷、新建空白册，或翻开已有的册。

@@ -4,7 +4,7 @@
 
 ## 交付物
 
-- Windows 安装包：`岁时笺-正式版2.3.exe`（GitHub Release v2.3.0 附件；本地归档 `K:\岁时笺\02-发布与安装包\`），未签名；SHA-256 见 `SHA256SUMS-2.3.txt`。
+- Windows 安装包：本地归档 `K:\岁时笺\02-发布与安装包\岁时笺-正式版2.3.exe`；GitHub Release v2.3.0 附件名为 `Suishijian-2.3.0-setup.exe`（同一文件，SHA-256 相同），未签名；SHA-256 见 `SHA256SUMS-2.3.txt`。
 - 桌面源码：仓库根（Electron 45.8.3 + React 19 + TypeScript + Vite 8；`node:sqlite`）。
 - 网页端 / PWA 源码：`web/`（独立 `package.json`；复用桌面 `src/renderer` 与 `src/shared`，加浏览器版 `window.suishi` 适配器与云同步）。
 
