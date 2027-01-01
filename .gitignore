@@ -1,0 +1,59 @@
+node_modules/
+dist/
+dist-electron/
+release/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+.vault-test/
+test-results/
+# Personal data must never be committed with the open-source program.
+*.suishijian
+*.suishijian-journal
+*.suishijian-wal
+*.suishijian-shm
+*.backup.json
+backups/
+自动备份/
+roster*.csv
+roster*.json
+
+# ── 开源仓库安全清理（2027-01-01 整理）─────────────────────────────
+# 只收录程序源码、测试、脚本、README、可公开的 docs 与必要示例截图；以下内容不进公开仓库。
+media/
+video/
+成品视频*/
+artifacts/*
+!artifacts/formal-chinese.png
+!artifacts/formal-greek.png
+!artifacts/e2e-v12-person-detail.png
+!artifacts/e2e-v12-diary-back-calendar.png
+!artifacts/e2e-v12-greek-zodiac.png
+!artifacts/e2e-v13-life-detail.png
+!artifacts/e2e-v13-occasions-times.png
+!artifacts/e2e-v15-people-care.png
+!artifacts/e2e-v15-care-main.png
+!artifacts/e2e-v15-after-reload.png
+!artifacts/e2e-v16-diary.png
+!artifacts/e2e-v16-greek.png
+!artifacts/e2e-v16-after-reload.png
+!artifacts/e2e-v16-back-chinese.png
+!artifacts/intro-sheet.png
+!artifacts/intro-sheet-first-run.png
+
+# 内部文档（含本机路径/个人记录）不进公开仓库
+docs/handoff.md
+docs/goal-assessment.md
+docs/animation-video-plan.md
+docs/elements-and-icon-assessment.md
+docs/virtue-two-level-plan.md
+
+# 内部注入脚本不进公开仓库
+scripts/_inject-demo-active.mts
+
+# 本地环境与密钥（如有）
+.env
+.env.*
+*.pem
+*.key

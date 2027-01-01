@@ -1,0 +1,114 @@
+{
+  "name": "suishijian",
+  "version": "2.0.0",
+  "description": "岁时笺 — 一册离线典雅的农历月历、人物关系、纪念、待办、日记与桌面小表盘。",
+  "author": "岁时笺 contributors",
+  "license": "MIT",
+  "private": true,
+  "type": "commonjs",
+  "main": "dist-electron/main/main.js",
+  "scripts": {
+    "build": "npm run build:node && npm run build:renderer",
+    "build:node": "tsc -p tsconfig.node.json",
+    "build:renderer": "vite build",
+    "dev": "npm run build && electron .",
+    "start": "electron .",
+    "test": "tsx --test tests/core.test.ts tests/vault.test.ts tests/scheduler.test.ts tests/v2.test.ts tests/v3.test.ts tests/formal.test.ts tests/migration.test.ts tests/people-profile.test.ts tests/life-dates.test.ts tests/care-style.test.ts tests/virtue.test.ts tests/handoff.test.ts tests/intro.test.ts",
+    "test:e2e": "npm run test:e2e:welcome && npm run test:e2e:v2 && npm run test:e2e:v3 && npm run test:e2e:formal && npm run test:e2e:theme-world && npm run test:e2e:v12 && npm run test:e2e:v13 && npm run test:e2e:v15 && npm run test:e2e:v16 && npm run test:e2e:handoff && npm run test:e2e:intro",
+    "test:e2e:welcome": "node scripts/e2e-welcome-regression.cjs",
+    "test:e2e:formal": "node scripts/e2e-formal.cjs",
+    "test:e2e:theme-world": "node scripts/e2e-theme-world.cjs",
+    "test:all": "npm test && npm run test:e2e",
+    "test:e2e:v2": "node scripts/e2e-v2.cjs",
+    "test:e2e:v3": "node scripts/e2e-v3.cjs",
+    "smoke": "node scripts/smoke.cjs",
+    "pack": "npm run build && electron-builder --win dir",
+    "dist": "npm run build && electron-builder --win nsis",
+    "test:e2e:v12": "node scripts/e2e-v12.cjs",
+    "test:e2e:v13": "node scripts/e2e-v13.cjs",
+    "test:e2e:v15": "node scripts/e2e-v15.cjs",
+    "test:e2e:v16": "node scripts/e2e-v16.cjs",
+    "test:e2e:handoff": "node scripts/e2e-handoff.cjs",
+    "test:e2e:intro": "node scripts/e2e-intro.cjs"
+  },
+  "keywords": [
+    "calendar",
+    "lunar-calendar",
+    "todo",
+    "birthdays",
+    "diary",
+    "electron"
+  ],
+  "dependencies": {
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "lucide-react": "^1.96.0",
+    "lunar-javascript": "^1.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  },
+  "build": {
+    "appId": "cn.suishijian.app",
+    "productName": "岁时笺",
+    "copyright": "Copyright © 2026 岁时笺 contributors",
+    "electronDist": "node_modules/electron/dist",
+    "directories": {
+      "output": "../02-发布与安装包",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "extraResources": [
+      {
+        "from": "media",
+        "to": "media"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "岁时笺-正式版2.0.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "岁时笺",
+      "uninstallDisplayName": "岁时笺"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "assets/icon.png"
+    }
+  }
+}

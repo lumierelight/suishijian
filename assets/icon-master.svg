@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="岁时笺正式版徽记：日晷、书页折角与朱砂日轮">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#124a43"/>
+      <stop offset="0.48" stop-color="#1d6266"/>
+      <stop offset="1" stop-color="#628eac"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.38" cy="0.34" r="0.78">
+      <stop offset="0" stop-color="#cb5d43"/>
+      <stop offset="0.58" stop-color="#b34333"/>
+      <stop offset="1" stop-color="#9d352a"/>
+    </radialGradient>
+    <clipPath id="paper">
+      <path d="M 286 56 H 724 L 968 300 V 738 Q 968 968 738 968 H 286 Q 56 968 56 738 V 286 Q 56 56 286 56 Z"/>
+    </clipPath>
+    <g id="tick">
+      <line x1="488" y1="282" x2="488" y2="252"/>
+    </g>
+    <g id="tick-major">
+      <line x1="488" y1="286" x2="488" y2="238"/>
+    </g>
+  </defs>
+  <g clip-path="url(#paper)">
+    <rect width="1024" height="1024" fill="url(#tile)"/>
+
+    <!-- 一圈可辨的日晷刻度，四正位稍长 -->
+    <g fill="none" stroke="#ecd39c" stroke-width="13" stroke-linecap="round" opacity="0.9">
+      <use href="#tick-major"/>
+      <use href="#tick" transform="rotate(30 488 548)"/>
+      <use href="#tick" transform="rotate(60 488 548)"/>
+      <use href="#tick-major" transform="rotate(90 488 548)"/>
+      <use href="#tick" transform="rotate(120 488 548)"/>
+      <use href="#tick" transform="rotate(150 488 548)"/>
+      <use href="#tick-major" transform="rotate(180 488 548)"/>
+      <use href="#tick" transform="rotate(210 488 548)"/>
+      <use href="#tick" transform="rotate(240 488 548)"/>
+      <use href="#tick-major" transform="rotate(270 488 548)"/>
+      <use href="#tick" transform="rotate(300 488 548)"/>
+      <use href="#tick" transform="rotate(330 488 548)"/>
+    </g>
+    <circle cx="488" cy="548" r="242" fill="none" stroke="#e7c98b" stroke-width="12" opacity="0.95"/>
+    <circle cx="488" cy="548" r="226" fill="none" stroke="#f2ddb1" stroke-width="3" opacity="0.38"/>
+
+    <!-- 朱砂日轮 -->
+    <circle cx="488" cy="548" r="176" fill="url(#sun)"/>
+    <circle cx="488" cy="548" r="176" fill="none" stroke="#f3dca8" stroke-width="7"/>
+    <circle cx="488" cy="548" r="163" fill="none" stroke="#fff2d5" stroke-width="2" opacity="0.37"/>
+
+    <!-- 平直、粗笔画的现代「岁」徽记，不用书法细笔 -->
+    <text x="488" y="559" text-anchor="middle" dominant-baseline="central"
+          font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif"
+          font-size="278" font-weight="700" fill="#fff2d8">岁</text>
+
+    <!-- 金线收边 -->
+    <path d="M 286 56 H 724 L 968 300 V 738 Q 968 968 738 968 H 286 Q 56 968 56 738 V 286 Q 56 56 286 56 Z"
+          fill="none" stroke="#ecd39c" stroke-width="10" stroke-linejoin="round" opacity="0.92"/>
+
+    <!-- 右上书页折角 -->
+    <path d="M 724 56 V 300 H 968 Z" fill="#f5e8c9" opacity="0.92"/>
+    <path d="M 724 300 H 968" fill="none" stroke="#b79a60" stroke-width="7" opacity="0.8"/>
+    <path d="M 724 56 L 968 300" fill="none" stroke="#fff7e4" stroke-width="7" opacity="0.72"/>
+  </g>
+</svg>
